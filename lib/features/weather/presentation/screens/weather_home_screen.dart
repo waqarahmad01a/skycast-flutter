@@ -24,6 +24,11 @@ class _WeatherHomeScreenState extends State<WeatherHomeScreen> {
     context.read<WeatherCubit>().fetchWeather(_cityController.text);
   }
 
+  String _weekdayLabel(DateTime date) {
+    const names = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+    return names[date.weekday - 1];
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -86,35 +91,68 @@ class _WeatherHomeScreenState extends State<WeatherHomeScreen> {
                   if (state is WeatherLoaded) {
                     final w = state.weather;
                     final info = mapWeatherCode(w.weatherCode, isDay: w.isDay);
-                    return Card(
-                      child: Padding(
-                        padding: const EdgeInsets.all(20),
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Text(
-                              w.cityName,
-                              style: Theme.of(context).textTheme.headlineMedium,
+                    return ListView(
+                      children: [
+                        Card(
+                          child: Padding(
+                            padding: const EdgeInsets.all(20),
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Text(
+                                  w.cityName,
+                                  style: Theme.of(context)
+                                      .textTheme
+                                      .headlineMedium,
+                                ),
+                                const SizedBox(height: 12),
+                                Icon(info.icon, size: 48),
+                                const SizedBox(height: 8),
+                                Text(
+                                  info.label,
+                                  style: Theme.of(context).textTheme.titleMedium,
+                                ),
+                                const SizedBox(height: 8),
+                                Text(
+                                  '${w.temperatureC.toStringAsFixed(1)} °C',
+                                  style:
+                                      Theme.of(context).textTheme.displaySmall,
+                                ),
+                                const SizedBox(height: 8),
+                                Text(
+                                  'Wind: ${w.windSpeedKmh.toStringAsFixed(1)} km/h',
+                                ),
+                              ],
                             ),
-                            const SizedBox(height: 12),
-                            Icon(info.icon, size: 48),
-                            const SizedBox(height: 8),
-                            Text(
-                              info.label,
-                              style: Theme.of(context).textTheme.titleMedium,
-                            ),
-                            const SizedBox(height: 8),
-                            Text(
-                              '${w.temperatureC.toStringAsFixed(1)} °C',
-                              style: Theme.of(context).textTheme.displaySmall,
-                            ),
-                            const SizedBox(height: 8),
-                            Text(
-                              'Wind: ${w.windSpeedKmh.toStringAsFixed(1)} km/h',
-                            ),
-                          ],
+                          ),
                         ),
-                      ),
+                        if (w.dailyForecast.isNotEmpty) ...[
+                          const SizedBox(height: 16),
+                          Text(
+                            '7-Day Forecast',
+                            style: Theme.of(context).textTheme.titleMedium,
+                          ),
+                          const SizedBox(height: 8),
+                          ...w.dailyForecast.map((day) {
+                            final dayInfo = mapWeatherCode(
+                              day.weatherCode,
+                              isDay: true,
+                            );
+                            return Card(
+                              margin: const EdgeInsets.only(bottom: 8),
+                              child: ListTile(
+                                leading: Icon(dayInfo.icon),
+                                title: Text(
+                                  '${_weekdayLabel(day.date)} • ${dayInfo.label}',
+                                ),
+                                trailing: Text(
+                                  '${day.minTempC.toStringAsFixed(0)}° / ${day.maxTempC.toStringAsFixed(0)}°C',
+                                ),
+                              ),
+                            );
+                          }),
+                        ],
+                      ],
                     );
                   }
                   return const SizedBox.shrink();

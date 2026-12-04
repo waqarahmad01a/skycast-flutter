@@ -1,11 +1,14 @@
 import 'package:equatable/equatable.dart';
 
+import 'daily_forecast_entity.dart';
+
 class WeatherEntity extends Equatable {
   final String cityName;
   final double temperatureC;
   final double windSpeedKmh;
   final int weatherCode;
   final bool isDay;
+  final List<DailyForecastEntity> dailyForecast;
 
   const WeatherEntity({
     required this.cityName,
@@ -13,6 +16,7 @@ class WeatherEntity extends Equatable {
     required this.windSpeedKmh,
     required this.weatherCode,
     required this.isDay,
+    this.dailyForecast = const [],
   });
 
   @override
@@ -22,5 +26,6 @@ class WeatherEntity extends Equatable {
         windSpeedKmh,
         weatherCode,
         isDay,
+        dailyForecast,
       ];
 }
