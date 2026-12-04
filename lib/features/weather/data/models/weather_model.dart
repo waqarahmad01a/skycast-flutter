@@ -1,5 +1,6 @@
 import '../../domain/entities/weather_entity.dart';
 import 'daily_forecast_model.dart';
+import 'hourly_forecast_model.dart';
 
 class WeatherModel extends WeatherEntity {
   const WeatherModel({
@@ -9,6 +10,7 @@ class WeatherModel extends WeatherEntity {
     required super.weatherCode,
     required super.isDay,
     super.dailyForecast,
+    super.hourlyForecast,
   });
 
   factory WeatherModel.fromOpenMeteoJson({
@@ -26,6 +28,7 @@ class WeatherModel extends WeatherEntity {
       weatherCode: (current['weather_code'] as num).toInt(),
       isDay: isDay,
       dailyForecast: DailyForecastModel.listFromOpenMeteoJson(json),
+      hourlyForecast: HourlyForecastModel.listFromOpenMeteoJson(json),
     );
   }
 }

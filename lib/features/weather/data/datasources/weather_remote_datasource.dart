@@ -43,6 +43,7 @@ class WeatherRemoteDataSourceImpl implements WeatherRemoteDataSource {
           'latitude': lat,
           'longitude': lon,
           'current': 'temperature_2m,wind_speed_10m,weather_code,is_day',
+          'hourly': 'temperature_2m,weather_code',
           'daily': 'weather_code,temperature_2m_max,temperature_2m_min',
           'timezone': 'auto',
         },

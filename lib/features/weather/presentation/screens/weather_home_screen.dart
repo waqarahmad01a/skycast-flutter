@@ -29,6 +29,11 @@ class _WeatherHomeScreenState extends State<WeatherHomeScreen> {
     return names[date.weekday - 1];
   }
 
+  String _hourLabel(DateTime time) {
+    final hour = time.hour.toString().padLeft(2, '0');
+    return '$hour:00';
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -126,6 +131,51 @@ class _WeatherHomeScreenState extends State<WeatherHomeScreen> {
                             ),
                           ),
                         ),
+                        if (w.hourlyForecast.isNotEmpty) ...[
+                          const SizedBox(height: 16),
+                          Text(
+                            'Hourly Forecast',
+                            style: Theme.of(context).textTheme.titleMedium,
+                          ),
+                          const SizedBox(height: 8),
+                          SizedBox(
+                            height: 112,
+                            child: ListView.builder(
+                              scrollDirection: Axis.horizontal,
+                              itemCount: w.hourlyForecast.length,
+                              itemBuilder: (context, index) {
+                                final hourItem = w.hourlyForecast[index];
+                                final isNightHour =
+                                    hourItem.time.hour < 6 ||
+                                        hourItem.time.hour >= 19;
+                                final hourInfo = mapWeatherCode(
+                                  hourItem.weatherCode,
+                                  isDay: !isNightHour,
+                                );
+                                return Card(
+                                  margin: const EdgeInsets.only(right: 8),
+                                  child: Padding(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 14,
+                                      vertical: 10,
+                                    ),
+                                    child: Column(
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.spaceBetween,
+                                      children: [
+                                        Text(_hourLabel(hourItem.time)),
+                                        Icon(hourInfo.icon, size: 24),
+                                        Text(
+                                          '${hourItem.temperatureC.toStringAsFixed(0)}°C',
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                );
+                              },
+                            ),
+                          ),
+                        ],
                         if (w.dailyForecast.isNotEmpty) ...[
                           const SizedBox(height: 16),
                           Text(
