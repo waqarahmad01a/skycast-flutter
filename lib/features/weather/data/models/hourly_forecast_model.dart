@@ -8,9 +8,8 @@ class HourlyForecastModel extends HourlyForecastEntity {
   });
 
   static List<HourlyForecastModel> listFromOpenMeteoJson(
-    Map<String, dynamic> json, {
-    int maxItems = 24,
-  }) {
+    Map<String, dynamic> json,
+  ) {
     final hourly = json['hourly'] as Map<String, dynamic>?;
     if (hourly == null) return const [];
 
@@ -24,17 +23,10 @@ class HourlyForecastModel extends HourlyForecastEntity {
       temps.length,
     ].reduce((a, b) => a < b ? a : b);
 
-    final now = DateTime.now();
     final items = <HourlyForecastModel>[];
-
     for (var i = 0; i < totalAvailable; i++) {
       final parsedTime = DateTime.tryParse(times[i].toString());
       if (parsedTime == null) continue;
-
-      // Current and upcomming hours
-      if (parsedTime.isBefore(now.subtract(const Duration(hours: 1)))) {
-        continue;
-      }
 
       items.add(
         HourlyForecastModel(
@@ -43,8 +35,6 @@ class HourlyForecastModel extends HourlyForecastEntity {
           temperatureC: (temps[i] as num).toDouble(),
         ),
       );
-
-      if (items.length >= maxItems) break;
     }
 
     return items;
