@@ -25,6 +25,7 @@ class _WeatherHomeScreenState extends State<WeatherHomeScreen> {
   }
 
   void _search() {
+    FocusScope.of(context).unfocus();
     setState(() => _selectedDayIndex = 0);
     context.read<WeatherCubit>().fetchWeather(_cityController.text);
   }
@@ -35,8 +36,9 @@ class _WeatherHomeScreenState extends State<WeatherHomeScreen> {
   }
 
   String _hourLabel(DateTime time) {
-    final hour = time.hour.toString().padLeft(2, '0');
-    return '$hour:00';
+    final period = time.hour >= 12 ? 'PM' : 'AM';
+    final hour12 = time.hour % 12 == 0 ? 12 : time.hour % 12;
+    return '$hour12:00 $period';
   }
 
   bool _isSameDay(DateTime a, DateTime b) {
